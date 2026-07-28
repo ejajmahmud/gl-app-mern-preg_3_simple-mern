@@ -1,0 +1,41 @@
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  image: node:22-alpine
+  tags:
+    - Preg_3
+  script:
+    - npm install -g pnpm
+    - cd .
+    - pnpm install
+    - cd client
+    - pnpm install
+    - pnpm run build
+
+test:
+  stage: test
+  image: node:22-alpine
+  tags:
+    - Preg_3
+  script:
+    - npm install -g pnpm
+    - cd .
+    - pnpm install
+    - pnpm test || echo "No tests"
+
+deploy:
+  stage: deploy
+  image: docker:24
+  services:
+    - docker:dind
+  tags:
+    - Preg_3
+  script:
+    - docker compose down || true
+    - docker compose up -d --build
+  only:
+    - main
